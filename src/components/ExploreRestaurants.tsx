@@ -49,9 +49,11 @@ const CUISINES = [
 export function ExploreRestaurants({
   city,
   onCartChanged,
+  onAskGenie,
 }: {
   city: string;
   onCartChanged: () => Promise<void>;
+  onAskGenie?: (prompt: string) => void;
 }) {
   const [cuisine, setCuisine] = useState("");
   const [query, setQuery] = useState("");
@@ -264,7 +266,7 @@ export function ExploreRestaurants({
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-2 pb-0.5">
           {CUISINES.map((c) => (
             <button
               key={c.key}
@@ -290,13 +292,50 @@ export function ExploreRestaurants({
             ))}
           </div>
         ) : restaurants.length === 0 ? (
-          <div className="py-14 text-center">
+          <div className="flex flex-col items-center gap-3 py-14 text-center">
             <p className="text-sm font-bold text-ink">
-              No matching open kitchens in {city}
+              No exact keyword matches in {city}
             </p>
-            <p className="mt-1 text-xs text-muted">
-              Try another cuisine or ask Genie for safe alternatives.
+            <p className="max-w-sm text-xs text-muted">
+              Search looks for exact dish or kitchen names. For cravings like{" "}
+              <span className="font-semibold text-ink">“{query.trim() || "something sweet"}”</span>,
+              ask Genie to understand what you mean!
             </p>
+            <div className="mt-1 flex flex-wrap justify-center gap-2">
+              {query.trim() && onAskGenie && (
+                <button
+                  type="button"
+                  onClick={() => onAskGenie(query.trim())}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-brand to-coral px-5 py-2.5 text-xs font-extrabold text-surface shadow-md shadow-coral/20 transition hover:brightness-105"
+                >
+                  Ask Genie for “{query.trim()}”
+                </button>
+              )}
+              {query.toLowerCase().includes("sweet") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCuisine("Desserts");
+                  }}
+                  className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink transition hover:border-brand/40"
+                >
+                  Browse Desserts
+                </button>
+              )}
+              {(query.trim() || cuisine) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCuisine("");
+                  }}
+                  className="rounded-full border border-line bg-cream px-4 py-2 text-xs font-bold text-muted transition hover:text-ink"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

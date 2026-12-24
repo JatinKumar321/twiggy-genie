@@ -121,7 +121,11 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
         </div>
 
         {tab === "browse" ? (
-          <ExploreRestaurants city={user.profile.city} onCartChanged={fetchCart} />
+          <ExploreRestaurants
+            city={user.profile.city}
+            onCartChanged={fetchCart}
+            onAskGenie={(prompt) => void submitPrompt(prompt)}
+          />
         ) : (
           <>
             <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
