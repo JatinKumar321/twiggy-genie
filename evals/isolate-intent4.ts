@@ -117,12 +117,35 @@ async function runTrial(
   run: number
 ): Promise<TrialResult> {
   const started = Date.now();
-  const { token } = await createEvalUserWithToken(db, {
-    diet: "veg",
-    allergens: [],
-    city: "Delhi",
-  });
-  const user = (await getAuthUserFromBearerToken(db, token))!;
+  let user: NonNullable<Awaited<ReturnType<typeof getAuthUserFromBearerToken>>>;
+  try {
+    const { token } = await createEvalUserWithToken(db, {
+      diet: "veg",
+      allergens: [],
+      city: "Delhi",
+    });
+    user = (await getAuthUserFromBearerToken(db, token))!;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      model: modelName,
+      prompt_version: promptVersion,
+      prompt_hash: "db-error",
+      utterance,
+      run,
+      outcome: "PROVIDER_ERROR",
+      reason: `DB/Network setup error: ${msg.slice(0, 200)}`,
+      tool_calls: [],
+      cart_items_count: 0,
+      orders_count: 0,
+      has_question_mark: false,
+      latency_ms: Date.now() - started,
+      input_tokens: 0,
+      output_tokens: 0,
+      cost_usd: 0,
+      transcript: "",
+    };
+  }
   const system = promptFn(user.profile);
   const promptHash = shortHash(system);
 
@@ -230,6 +253,11 @@ async function main() {
             `[${tr.outcome}] ${modelName} | ${prompt.version} | run ${r}/${RUNS_PER_CELL} | ` +
               `tools=[${tr.tool_calls.join(",")}] cart=${tr.cart_items_count} q=${tr.has_question_mark} ${tr.latency_ms}ms` +
               (tr.reason ? ` | ${tr.reason}` : "")
+          );
+          fs.mkdirSync(path.join(process.cwd(), "evals", "results"), { recursive: true });
+          fs.writeFileSync(
+            path.join(process.cwd(), "evals", "results", "intent4-isolation.partial.json"),
+            JSON.stringify({ ran_at: new Date().toISOString(), git_commit: gitCommit, trials }, null, 2)
           );
           await new Promise((res) => setTimeout(res, delayMs));
         }
