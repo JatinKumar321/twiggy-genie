@@ -23,21 +23,21 @@ export function getLlmConfig(): LlmConfig {
       : "google";
 
   const defaultModels: Record<SupportedProvider, string> = {
-    google: "gemini-3-flash-preview",
+    google: "gemini-3.5-flash-lite",
     openai: "gpt-4o-mini",
     groq: "llama-3.3-70b-versatile",
-    openrouter: "google/gemini-3-flash-preview",
+    openrouter: "google/gemini-3.5-flash-lite",
   };
 
   const model = process.env.LLM_MODEL?.trim() || defaultModels[provider];
 
   const rawFallbackModel = process.env.LLM_FALLBACK_MODEL;
-  // Empty string explicitly disables fallback; unset defaults to gemini-3.5-flash-lite for google preview
+  // Empty string explicitly disables fallback; unset defaults to gemini-3-flash-preview for google
   const fallbackModel =
     rawFallbackModel !== undefined
       ? rawFallbackModel.trim() || undefined
-      : provider === "google" && model !== "gemini-3.5-flash-lite"
-        ? "gemini-3.5-flash-lite"
+      : provider === "google" && model !== "gemini-3-flash-preview"
+        ? "gemini-3-flash-preview"
         : undefined;
 
   const rawFallbackProvider = process.env.LLM_FALLBACK_PROVIDER?.toLowerCase().trim();
