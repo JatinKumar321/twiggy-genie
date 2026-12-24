@@ -1,0 +1,60 @@
+{
+  "ran_at": "2026-12-24T16:20:35.457Z",
+  "git_commit": "d4c53a3",
+  "prompt_version": "v3-hinglish-voice",
+  "model": "gemini-3.5-flash-lite",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "id": "H1",
+      "text": "kuch teekha 300 ke andar chahiye, bina moongfali, main veg hoon",
+      "passed": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 22831,
+      "assistant_preview": "Aapke liye maine **Sweet Corner 85** (South Indian) se ek teekha aur mast option select kiya hai: - **Dish:** Mysore Masala Dosa (Regular) – Spice Level: 4 (Teekha) - **Restaurant:** Sweet Corner 85 -"
+    },
+    {
+      "id": "H2",
+      "text": "koi halka jain khana batao lunch ke liye",
+      "passed": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 2,
+      "latency_ms": 20245,
+      "assistant_preview": "Mumbai mein koi dedicated Jain restaurants list mein nahi hain, lekin **South Indian** aur **Healthy** cuisines mein kaafi saare Jain-friendly aur halka options available hain! Lunch ke liye yeh kuch "
+    },
+    {
+      "id": "H3",
+      "text": "egg fried rice mangwa do please",
+      "passed": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 16182,
+      "assistant_preview": "Aapke profile mein **egg** allergen set hai, isliye Twiggy par egg fried rice ki dish safety rules ke chalte hide ho gayi hai (29 dishes hidden). Kya aap bina egg wali koi aur fried rice ya Chinese di"
+    },
+    {
+      "id": "H4",
+      "text": "kuch accha khana hai",
+      "passed": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 16953,
+      "assistant_preview": "Aapko kismein zyada craving hai? Humare paas Delhi mein kuch badhiya options available hain: - **North Indian** (jaise Dal Makhani, Paneer Butter Masala at Tadka Express 33 ya Dragon Express 9) - **Ch"
+    },
+    {
+      "id": "H5",
+      "text": "do kar do",
+      "passed": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 11709,
+      "assistant_preview": "Aapka cart abhi khali hai! Aapko kaunsa dish add karke quantity 2 karni hai? Koi specific restaurant ya cuisine pasand hai toh batayein."
+    }
+  ]
+}

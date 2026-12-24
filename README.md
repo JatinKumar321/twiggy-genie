@@ -19,6 +19,8 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 11-table data m
 | Streaming trace (G1) | ✅ Complete | Live collapsible tool-call trace inside Genie chat |
 | Live order tracking SSE (G3) | ✅ Complete | `/api/orders/[id]/stream` pushes status updates into the chat order card & `/orders` page |
 | Per-step LLM fallback | ✅ Complete | `LanguageModelV4Middleware` fails over per LLM call on `503`/`502`/`504`/timeout without replaying already-executed tool calls |
+| Hinglish ordering (Bonus) | ✅ Complete | Maps `teekha`, `bina moongfali`, `300 ke andar`, `do kar do`, `hata do`, `haan kar do`/`pakka kar do` to canonical server-enforced tool args (`5/5` live Hinglish eval) |
+| Voice ordering (Bonus) | ✅ Complete | Browser Web Speech APIs (`SpeechRecognition` `en-IN` mic input + `speechSynthesis` read-aloud toggle, zero extra API keys) |
 
 ---
 

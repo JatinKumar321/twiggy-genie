@@ -31,14 +31,17 @@ const AFFIRMATIVE_PHRASES = new Set([
   "ha kar do",
   "haan kardo",
   "ha kardo",
+  "han kar do",
   "kar do",
   "kardo",
   "theek hai kar do",
   "thik hai kar do",
+  "theek hai order kar do",
   "confirm kar do",
   "confirm kardo",
   "order kar do",
   "order kardo",
+  "pakka kar do",
   "book it",
 ]);
 

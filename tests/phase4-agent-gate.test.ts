@@ -38,10 +38,13 @@ describe("Phase 4: Genie Agent Confirmation Gate & MCP Parity", () => {
     expect(isStandaloneConfirmation("Yes!")).toBe(true);
     expect(isStandaloneConfirmation("confirm")).toBe(true);
     expect(isStandaloneConfirmation("haan kar do")).toBe(true);
+    expect(isStandaloneConfirmation("theek hai order kar do")).toBe(true);
+    expect(isStandaloneConfirmation("pakka kar do")).toBe(true);
     expect(isStandaloneConfirmation("Go ahead.")).toBe(true);
 
     // Must NOT treat edits or questions as confirmations
     expect(isStandaloneConfirmation("yes but make it 3")).toBe(false);
+    expect(isStandaloneConfirmation("haan par 3 kar do")).toBe(false);
     expect(isStandaloneConfirmation("yes, swap the paneer")).toBe(false);
     expect(isStandaloneConfirmation("yes?")).toBe(false);
     expect(isStandaloneConfirmation("confirm and add gulab jamun")).toBe(false);

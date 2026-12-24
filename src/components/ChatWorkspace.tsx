@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolOrDynamicToolName, isToolUIPart } from "ai";
-import { Send, ShoppingBag, Sparkles, Store } from "lucide-react";
+import { Mic, MicOff, Send, ShoppingBag, Sparkles, Store, Volume2, VolumeX } from "lucide-react";
 import type { HeaderUser } from "./AppHeader";
 import { CartPanel, type CartState } from "./CartPanel";
 import { ExploreRestaurants } from "./ExploreRestaurants";
@@ -13,10 +13,34 @@ import { ToolTraceGroup, type ToolTraceItem } from "./ToolTrace";
 
 const QUICK_CRAVINGS = [
   "Spicy dinner under ₹300",
-  "Fastest delivery under 30 min",
+  "Kuch teekha 300 ke andar",
   "Top-rated spots near me",
   "Something sweet under ₹150",
 ];
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+
+function stripMarkdownForSpeech(text: string): string {
+  return text
+    .replace(/\*\*/g, "")
+    .replace(/\*/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/#{1,3}\s+/g, "")
+    .replace(/₹/g, "rupees ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export function ChatWorkspace({ user }: { user: HeaderUser }) {
   const [tab, setTab] = useState<"chat" | "browse">("chat");
@@ -24,7 +48,101 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
   const [cart, setCart] = useState<CartState | null>(null);
   const [cartLoading, setCartLoading] = useState(true);
   const [latestOrder, setLatestOrder] = useState<TrackedOrder | null>(null);
+
+  // Voice ordering (browser Web Speech APIs — zero extra backend keys)
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    if (win.SpeechRecognition || win.webkitSpeechRecognition) {
+      setVoiceSupported(true);
+    }
+    return () => {
+      recognitionRef.current?.stop();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const speakText = useCallback(
+    (text: string) => {
+      if (!speakReplies || !("speechSynthesis" in window)) return;
+      const cleaned = stripMarkdownForSpeech(text);
+      if (!cleaned) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleaned);
+      utter.lang = "en-IN";
+      utter.rate = 1.02;
+      window.speechSynthesis.speak(utter);
+    },
+    [speakReplies]
+  );
+
+  const toggleListening = () => {
+    setVoiceError(null);
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+    if (!Ctor) {
+      setVoiceError("Voice input works best in Chrome or Edge.");
+      return;
+    }
+
+    try {
+      const rec = new Ctor();
+      rec.lang = "en-IN";
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      rec.onresult = (ev) => {
+        let transcript = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          const item = ev.results[i];
+          if (item?.[0]?.transcript) {
+            transcript += item[0].transcript;
+          }
+        }
+        setInput(transcript.trim());
+      };
+
+      rec.onerror = (ev) => {
+        setListening(false);
+        if (ev.error === "not-allowed") {
+          setVoiceError("Microphone permission blocked. Allow mic access in your browser.");
+        } else if (ev.error !== "no-speech" && ev.error !== "aborted") {
+          setVoiceError(`Voice error: ${ev.error}`);
+        }
+      };
+
+      rec.onend = () => {
+        setListening(false);
+      };
+
+      recognitionRef.current = rec;
+      setListening(true);
+      rec.start();
+    } catch {
+      setListening(false);
+      setVoiceError("Could not start microphone.");
+    }
+  };
 
   const fetchCart = useCallback(async () => {
     try {
@@ -50,6 +168,11 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
       if (meta?.order) {
         setLatestOrder(meta.order);
       }
+      const fullText = message.parts
+        .filter((p): p is { type: "text"; text: string } => p.type === "text")
+        .map((p) => p.text)
+        .join(" ");
+      if (fullText) speakText(fullText);
     },
   });
 
@@ -63,15 +186,20 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
   const submitPrompt = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || status === "streaming" || status === "submitted") return;
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+    }
     setTab("chat");
     setInput("");
+    setVoiceError(null);
     await sendMessage({ text: trimmed });
   };
 
   return (
     <main className="mx-auto grid max-w-7xl gap-6 px-4 pt-5 pb-28 sm:px-6 lg:h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1fr)_390px] lg:pb-6">
       <section className="flex min-h-[65vh] min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface/85 shadow-sm lg:min-h-0">
-        {/* Tabs matching PR #1 */}
+        {/* Tabs + Voice Reply toggle */}
         <div className="flex items-center justify-between gap-3 border-b border-line p-3">
           <div
             role="tablist"
@@ -114,10 +242,37 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
             </button>
           </div>
 
-          <span className="hidden items-center gap-1.5 pr-2 text-xs font-semibold text-muted sm:flex">
-            <span className="size-2 rounded-full bg-veg" aria-hidden="true" />
-            Genie online
-          </span>
+          <div className="hidden items-center gap-3 pr-1 sm:flex">
+            <button
+              type="button"
+              onClick={() => {
+                setSpeakReplies((prev) => {
+                  const next = !prev;
+                  if (!next && "speechSynthesis" in window) {
+                    window.speechSynthesis.cancel();
+                  }
+                  return next;
+                });
+              }}
+              title={speakReplies ? "Mute voice replies" : "Read replies aloud"}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+                speakReplies
+                  ? "border-brand/40 bg-brand/10 text-brand"
+                  : "border-line bg-cream text-muted hover:text-ink"
+              }`}
+            >
+              {speakReplies ? (
+                <Volume2 className="size-3.5" />
+              ) : (
+                <VolumeX className="size-3.5" />
+              )}
+              {speakReplies ? "Voice on" : "Voice off"}
+            </button>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <span className="size-2 rounded-full bg-veg" aria-hidden="true" />
+              Genie online
+            </span>
+          </div>
         </div>
 
         {tab === "browse" ? (
@@ -138,7 +293,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
                     Hey {user.profile.name}, what&apos;s for dinner?
                   </h1>
                   <p className="mt-2 text-sm text-muted">
-                    Ask in plain English or Hinglish. Filtered for{" "}
+                    Type or speak in English or Hinglish. Filtered for{" "}
                     <span className="font-semibold capitalize text-ink">
                       {user.profile.diet}
                     </span>
@@ -247,6 +402,12 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
               )}
             </div>
 
+            {voiceError && (
+              <div className="mx-4 mb-1 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">
+                {voiceError}
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -254,11 +415,30 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
               }}
               className="flex items-center gap-2 border-t border-line bg-surface p-3.5"
             >
+              {voiceSupported && (
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  title={listening ? "Stop listening" : "Speak in English or Hinglish"}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  className={`inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border transition ${
+                    listening
+                      ? "animate-pulse border-coral bg-coral text-surface shadow-md shadow-coral/30"
+                      : "border-line bg-cream text-ink hover:border-brand/50 hover:text-brand"
+                  }`}
+                >
+                  {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+                </button>
+              )}
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Tell Genie what you're craving..."
+                placeholder={
+                  listening
+                    ? "Listening... speak your craving"
+                    : "Tell Genie what you're craving (English or Hinglish)..."
+                }
                 className="flex-1 rounded-2xl border border-line bg-cream px-4 py-3 text-sm outline-none transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/15"
               />
               <button
@@ -276,7 +456,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
         )}
       </section>
 
-      {/* Bag column (sticky on desktop, anchored below on mobile) */}
+      {/* Bag column */}
       <div className="min-h-0">
         <CartPanel
           cart={cart}
@@ -286,7 +466,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
         />
       </div>
 
-      {/* Mobile floating bag bar (from PR #1) */}
+      {/* Mobile floating bag bar */}
       {cart && cart.item_count > 0 && (
         <a
           href="#bag"

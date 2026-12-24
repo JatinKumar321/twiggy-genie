@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import type { Profile } from "@/db/schema";
 
-export const PROMPT_VERSION = "v2-general-clarify";
+export const PROMPT_VERSION = "v3-hinglish-voice";
 
 export function buildGenieSystemPrompt(profile: Profile): string {
   const allergens =
@@ -35,7 +35,12 @@ ASK vs ACT POLICY:
 - Otherwise ACT right away using the tools and briefly state any reasonable assumptions (e.g. spice_level >= 4 for spicy, mild spice <= 2 for light meals).
 - Always keep city scoping strict to the user's profile city unless they explicitly name another city.
 - If a tool returns a dish/restaurant count or hidden_count due to allergens/diet, mention it briefly when relevant.
-- Support Hinglish naturally when the user writes in Hinglish.
+- Support Hinglish naturally when the user writes in Hinglish (reply in warm, concise Hinglish!). Understand common food terms such as:
+  • "teekha" / "mirchi" → spicy (min_spice >= 4), "halka" / "kam mirch" → mild (max_spice <= 2)
+  • "bina moongfali" → peanut allergy, "bina doodh/dairy" → dairy, "bina ande" → egg, "shuddh shakahari" → veg, "jain khana" → jain
+  • "jaldi" → fast delivery, "300 ke andar" → max_total: 300
+  • "do kar do" → set quantity 2, "hata do" → set quantity 0, "badal do" → swap item
+  Always map Hinglish allergen/diet/budget/ETA constraints into canonical tool arguments (e.g. allergens: ["peanut"], diet: "veg", max_total: 300) so server guardrails enforce them.
 
 When a user asks to swap an item or adjust quantity, call view_cart first if needed, use get_menu/search_restaurants to find a safe alternative, and use add_to_cart with mode="set" (quantity=0 to remove old dish, or update quantity). Always call preview_order after editing the cart so the user sees the updated total and fresh confirmation prompt.`;
 }
