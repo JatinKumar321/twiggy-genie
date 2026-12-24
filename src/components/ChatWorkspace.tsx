@@ -7,7 +7,8 @@ import { Send, ShieldCheck, Sparkles } from "lucide-react";
 import type { HeaderUser } from "./AppHeader";
 import { CartPanel, type CartState } from "./CartPanel";
 import { LiveOrderCard, type TrackedOrder } from "./LiveOrderCard";
-import { ToolTrace } from "./ToolTrace";
+import { MarkdownText } from "./MarkdownText";
+import { ToolTraceGroup, type ToolTraceItem } from "./ToolTrace";
 
 const STARTER_PROMPTS = [
   "Order something spicy under ₹300 that arrives in 30 minutes",
@@ -133,29 +134,36 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
                       : "border border-stone-200 bg-stone-50/60 text-stone-800"
                   }`}
                 >
-                  {message.parts.map((part, idx) => {
-                    if (part.type === "text") {
-                      return (
-                        <div key={idx} className="whitespace-pre-wrap">
-                          {part.text}
-                        </div>
-                      );
+                  {(() => {
+                    const toolItems: ToolTraceItem[] = [];
+                    const textParts: string[] = [];
+                    for (const part of message.parts) {
+                      if (part.type === "text") {
+                        textParts.push(part.text);
+                      } else if (isToolUIPart(part)) {
+                        toolItems.push({
+                          toolName: getToolOrDynamicToolName(part),
+                          state: part.state,
+                          input: "input" in part ? part.input : undefined,
+                          output: "output" in part ? part.output : undefined,
+                          errorText: "errorText" in part ? part.errorText : undefined,
+                        });
+                      }
                     }
-                    if (isToolUIPart(part)) {
-                      const name = getToolOrDynamicToolName(part);
-                      return (
-                        <ToolTrace
-                          key={idx}
-                          toolName={name}
-                          state={part.state}
-                          input={"input" in part ? part.input : undefined}
-                          output={"output" in part ? part.output : undefined}
-                          errorText={"errorText" in part ? part.errorText : undefined}
-                        />
-                      );
-                    }
-                    return null;
-                  })}
+                    return (
+                      <>
+                        {!isUser && toolItems.length > 0 && (
+                          <ToolTraceGroup items={toolItems} />
+                        )}
+                        {textParts.length > 0 && (
+                          <MarkdownText
+                            text={textParts.join("\n")}
+                            inverted={isUser}
+                          />
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             );

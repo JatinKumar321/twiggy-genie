@@ -213,13 +213,21 @@ export default function ProfilePage() {
         </section>
 
         <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <KeyRound className="h-5 w-5 text-orange-600" />
-            <h2 className="text-lg font-bold text-stone-900">MCP Bearer Tokens</h2>
+            <h2 className="text-lg font-bold text-stone-900">
+              External AI Apps &amp; Developer Tokens
+            </h2>
+            <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600">
+              Optional — not needed for Genie Chat
+            </span>
           </div>
           <p className="mt-1 text-sm text-stone-500">
-            Tokens are stored SHA-256 hashed. Use one to connect Cursor, Claude Desktop, or MCP
-            Inspector to <code className="rounded bg-stone-100 px-1 py-0.5 text-xs">/mcp</code>.
+            Regular customers don&apos;t need to touch this — just use Genie Chat directly.
+            Generate a token only if you want to connect an <strong>external</strong> AI
+            assistant (like Cursor, Claude Desktop, or MCP Inspector) to your Twiggy account
+            at <code className="rounded bg-stone-100 px-1 py-0.5 text-xs">/mcp</code>.
+            Tokens are stored SHA-256 hashed.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">

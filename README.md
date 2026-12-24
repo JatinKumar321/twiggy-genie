@@ -118,7 +118,7 @@ Generate a token from `/profile` (or `POST /api/eval/token`).
 
 ### MCP Inspector
 ```bash
-npx @modelcontextprotocol/inspector
+npx @modelcontextprotocol/inspector@latest
 ```
 - **Transport Type:** Streamable HTTP
 - **URL:** `https://YOUR-APP.vercel.app/mcp` (or `http://localhost:3000/mcp`)
