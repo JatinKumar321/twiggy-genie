@@ -18,7 +18,7 @@ export async function GET() {
         (process.env.ENFORCE_HOURS ?? "true").toLowerCase() !== "false",
       order_step_seconds: Number(process.env.ORDER_STEP_SECONDS ?? 60),
       llm_provider: process.env.LLM_PROVIDER ?? "google",
-      llm_model: process.env.LLM_MODEL ?? "gemini-3.8-flash",
+      llm_model: process.env.LLM_MODEL ?? "gemini-3-flash-preview",
     });
   } catch (err) {
     console.error("Health check failed:", err);

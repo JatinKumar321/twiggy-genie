@@ -1,0 +1,34 @@
+{
+  "ran_at": "2026-12-24T14:16:21.180Z",
+  "provider": "google",
+  "model": "gemini-3-flash-preview",
+  "total_intents": 1,
+  "passed": 1,
+  "task_success_rate": 100,
+  "constraint_violations": 0,
+  "avg_tool_calls": 0,
+  "median_latency_ms": 4308,
+  "p95_latency_ms": 4308,
+  "input_tokens": 1726,
+  "output_tokens": 164,
+  "estimated_cost_usd": null,
+  "results": [
+    {
+      "id": 4,
+      "city": "Delhi",
+      "diet": "veg",
+      "text": "something nice",
+      "passed": true,
+      "constraint_violations": [],
+      "check_failures": [],
+      "tool_calls": 0,
+      "latency_ms": 4308,
+      "input_tokens": 1726,
+      "output_tokens": 164,
+      "cost_usd": null,
+      "assistant_preview": "What kind of cuisine or budget are you in the mood for today? I'll find some great vegetarian options here in Delhi for you.",
+      "orders_created": 0,
+      "cart_items_count": 0
+    }
+  ]
+}

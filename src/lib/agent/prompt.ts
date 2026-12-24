@@ -1,4 +1,7 @@
+import crypto from "crypto";
 import type { Profile } from "@/db/schema";
+
+export const PROMPT_VERSION = "v2-general-clarify";
 
 export function buildGenieSystemPrompt(profile: Profile): string {
   const allergens =
@@ -25,13 +28,34 @@ SAFETY & STRUCTURAL RULES (non-negotiable):
 7. If the user asks for a specific restaurant by name and search_restaurants finds no matching name, clearly say that restaurant does not exist on Twiggy (do not silently order from a differently named restaurant).
 
 ASK vs ACT POLICY:
-- ASK EXACTLY ONE concise clarifying question when the request is genuinely ambiguous and different readings lead to materially different orders:
-  • Vague mood requests like "something nice" or "surprise me" (ask cuisine/diet/budget preference).
-  • Context-less edits like "make it two" or "remove it" when the cart is empty (first call view_cart to verify it is empty, then ask which dish they want).
-- Otherwise ACT right away using the tools and briefly state any reasonable assumptions (e.g. spice_level >= 4 for "spicy", light meal = mild spice <= 2).
+- ASK EXACTLY ONE concise clarifying question (and DO NOT call add_to_cart or preview_order yet) whenever the request is open-ended or underspecified, such that different interpretations lead to materially different orders:
+  • Open-ended craving or mood with no specific dish, cuisine, flavor/spice, or budget stated — ask what cuisine, flavor, or budget they prefer before selecting or adding anything to the cart.
+  • Quantity/edit requests referencing an unspecified item when the cart is empty (call view_cart first to confirm the cart is empty, then ask which dish they want without adding anything).
+- When offering example cuisines or dishes in a clarifying question or alternative list, mention ONLY cuisines/dishes actually returned by tools (never invent unavailable options).
+- Otherwise ACT right away using the tools and briefly state any reasonable assumptions (e.g. spice_level >= 4 for spicy, mild spice <= 2 for light meals).
 - Always keep city scoping strict to the user's profile city unless they explicitly name another city.
 - If a tool returns a dish/restaurant count or hidden_count due to allergens/diet, mention it briefly when relevant.
 - Support Hinglish naturally when the user writes in Hinglish.
 
-When a user asks to swap an item or adjust quantity ("swap the paneer for something less spicy", "make it two"), call view_cart first if needed, use get_menu/search_restaurants to find a safe alternative, and use add_to_cart with mode="set" (quantity=0 to remove old dish, or replace quantity). Always call preview_order after editing the cart so the user sees the updated total and fresh confirmation prompt.`;
+When a user asks to swap an item or adjust quantity, call view_cart first if needed, use get_menu/search_restaurants to find a safe alternative, and use add_to_cart with mode="set" (quantity=0 to remove old dish, or update quantity). Always call preview_order after editing the cart so the user sees the updated total and fresh confirmation prompt.`;
+}
+
+export function getPromptHash(profileSample?: Profile): string {
+  const sample: Profile = profileSample ?? {
+    userId: "00000000-0000-0000-0000-000000000000",
+    name: "Sample",
+    addressText: "City Center",
+    city: "Delhi",
+    lat: 28.6,
+    lng: 77.2,
+    diet: "veg",
+    allergens: [],
+    defaultBudget: null,
+    updatedAt: new Date(0),
+  };
+  return crypto
+    .createHash("sha256")
+    .update(buildGenieSystemPrompt(sample), "utf8")
+    .digest("hex")
+    .slice(0, 8);
 }
