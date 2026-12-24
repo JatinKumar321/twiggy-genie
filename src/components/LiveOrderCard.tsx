@@ -1,14 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, MapPin, XCircle } from "lucide-react";
+import {
+  Bike,
+  Check,
+  ChefHat,
+  Clock,
+  Home,
+  MapPin,
+  Receipt,
+  XCircle,
+} from "lucide-react";
 
 export interface TrackedOrder {
   id: string;
-  status: "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+  status:
+    | "PLACED"
+    | "ACCEPTED"
+    | "PREPARING"
+    | "OUT_FOR_DELIVERY"
+    | "DELIVERED"
+    | "CANCELLED";
   can_cancel: boolean;
   restaurant: { id: string; name: string; city: string; cuisine: string };
-  items: Array<{ dish_id: string; name: string; unit_price: number; quantity: number; line_total: number }>;
+  items: Array<{
+    dish_id: string;
+    name: string;
+    unit_price: number;
+    quantity: number;
+    line_total: number;
+  }>;
   total: number;
   eta_minutes: number;
   address: string;
@@ -19,11 +40,11 @@ export interface TrackedOrder {
 }
 
 const STEPS = [
-  { key: "PLACED", label: "Placed" },
-  { key: "ACCEPTED", label: "Accepted" },
-  { key: "PREPARING", label: "Preparing" },
-  { key: "OUT_FOR_DELIVERY", label: "On the way" },
-  { key: "DELIVERED", label: "Delivered" },
+  { key: "PLACED", label: "Placed", icon: Receipt },
+  { key: "ACCEPTED", label: "Accepted", icon: Check },
+  { key: "PREPARING", label: "Preparing", icon: ChefHat },
+  { key: "OUT_FOR_DELIVERY", label: "On the way", icon: Bike },
+  { key: "DELIVERED", label: "Delivered", icon: Home },
 ] as const;
 
 export function LiveOrderCard({
@@ -98,105 +119,139 @@ export function LiveOrderCard({
   const isCancelled = order.status === "CANCELLED";
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-stone-900">{order.restaurant.name}</h3>
-            {live && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                Live updates
-              </span>
-            )}
+    <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+      <div className="flex flex-col gap-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-extrabold tracking-tight text-ink">
+                {order.restaurant.name}
+              </h3>
+              {live && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-veg/10 px-2.5 py-0.5 text-[11px] font-bold text-veg">
+                  <span className="size-1.5 animate-pulse rounded-full bg-veg" />
+                  Live updates
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-muted">
+              {order.restaurant.cuisine} · Order #{order.id.slice(0, 8)}
+            </p>
           </div>
-          <p className="mt-0.5 font-mono text-[11px] text-stone-400">{order.id}</p>
-        </div>
 
-        <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-            isCancelled
-              ? "bg-red-50 text-red-700"
-              : order.status === "DELIVERED"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-orange-50 text-orange-700"
-          }`}
-        >
-          {isCancelled ? (
-            <XCircle className="h-3.5 w-3.5" />
-          ) : (
-            <CheckCircle2 className="h-3.5 w-3.5" />
-          )}
-          {order.status.replaceAll("_", " ")}
-        </span>
-      </div>
-
-      {!isCancelled && (
-        <div className="mt-4 grid grid-cols-5 gap-1.5">
-          {STEPS.map((step, idx) => {
-            const done = idx <= currentIdx;
-            return (
-              <div key={step.key} className="text-center">
-                <div
-                  className={`h-1.5 rounded-full transition-all ${
-                    done ? "bg-orange-600" : "bg-stone-200"
-                  }`}
-                />
-                <div
-                  className={`mt-1 text-[10px] font-medium ${
-                    done ? "text-orange-700" : "text-stone-400"
-                  }`}
-                >
-                  {step.label}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="mt-4 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
-        {order.items.map((item) => (
-          <div key={item.dish_id} className="flex justify-between">
-            <span>
-              {item.quantity}x {item.name}
-            </span>
-            <span className="font-medium">₹{item.line_total}</span>
-          </div>
-        ))}
-        <div className="flex justify-between border-t border-stone-100 pt-2 font-semibold text-stone-900">
-          <span>Total</span>
-          <span>₹{order.total}</span>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> ETA {order.eta_minutes} min
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> {order.address}
-          </span>
-        </div>
-
-        {order.can_cancel && (
-          <button
-            type="button"
-            onClick={handleCancel}
-            disabled={cancelling}
-            className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              isCancelled
+                ? "bg-coral/10 text-coral"
+                : order.status === "DELIVERED"
+                  ? "bg-veg/10 text-veg"
+                  : "bg-brand/10 text-brand"
+            }`}
           >
-            {cancelling ? "Cancelling..." : "Cancel Order"}
-          </button>
+            {isCancelled ? (
+              <XCircle className="size-3.5" />
+            ) : (
+              <Clock className="size-3.5" />
+            )}
+            {order.status.replaceAll("_", " ")}
+          </span>
+        </div>
+
+        {!isCancelled && (
+          <div className="relative pt-1">
+            <ol className="grid grid-cols-5 gap-1">
+              {STEPS.map((step, idx) => {
+                const Icon = step.icon;
+                const done = idx < currentIdx;
+                const active = idx === currentIdx;
+                return (
+                  <li
+                    key={step.key}
+                    className="flex flex-col items-center gap-1.5 text-center"
+                  >
+                    <span
+                      className={`flex size-9 items-center justify-center rounded-full border-2 transition-all ${
+                        active
+                          ? "border-coral bg-coral text-surface shadow-lg shadow-coral/25"
+                          : done
+                            ? "border-brand bg-brand/10 text-brand"
+                            : "border-line bg-surface text-muted"
+                      }`}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <span
+                      className={`text-[11px] font-bold leading-tight ${
+                        active ? "text-ink" : done ? "text-brand" : "text-muted"
+                      }`}
+                    >
+                      {step.label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
       </div>
 
+      <div className="grid gap-4 border-t border-line bg-cream/50 p-5 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted">
+            Items
+          </h4>
+          <ul className="space-y-1.5">
+            {order.items.map((item) => (
+              <li
+                key={item.dish_id}
+                className="flex items-center justify-between gap-2 text-sm text-ink"
+              >
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
+                <span className="tabular-nums text-muted">₹{item.line_total}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="flex justify-between border-t border-dashed border-line pt-2 text-sm font-extrabold text-ink">
+            <span>Total</span>
+            <span className="tabular-nums">₹{order.total}</span>
+          </p>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3">
+          <div>
+            <h4 className="text-[11px] font-bold uppercase tracking-widest text-muted">
+              Delivering to
+            </h4>
+            <p className="mt-1.5 flex items-start gap-2 text-sm text-ink">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-brand" />
+              <span>
+                {order.address}
+                <br />
+                <span className="text-xs text-muted">ETA ~{order.eta_minutes} min</span>
+              </span>
+            </p>
+          </div>
+
+          {order.can_cancel && (
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={cancelling}
+              className="w-fit rounded-xl border border-coral/30 px-3.5 py-2 text-xs font-bold text-coral transition hover:bg-coral/5 disabled:opacity-50"
+            >
+              {cancelling ? "Cancelling..." : "Cancel order"}
+            </button>
+          )}
+        </div>
+      </div>
+
       {error && (
-        <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
+        <p className="border-t border-coral/20 bg-coral/5 px-5 py-2.5 text-xs font-medium text-coral">
           {error}
         </p>
       )}
-    </div>
+    </article>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Clock, Flame, Plus, Search, Star } from "lucide-react";
+import { ArrowLeft, Clock, Flame, Plus, Search } from "lucide-react";
+import { getCuisineImage, RatingBadge, VegMark } from "./ui-primitives";
 
 interface Dish {
   id: string;
@@ -34,38 +35,16 @@ interface Restaurant {
 }
 
 const CUISINES = [
-  { key: "", label: "All", emoji: "🍽️" },
-  { key: "North Indian", label: "North Indian", emoji: "🍛" },
-  { key: "South Indian", label: "South Indian", emoji: "🥞" },
-  { key: "Chinese", label: "Chinese", emoji: "🍜" },
-  { key: "Biryani", label: "Biryani", emoji: "🍚" },
-  { key: "Street Food", label: "Street Food", emoji: "🥟" },
-  { key: "Healthy", label: "Healthy", emoji: "🥗" },
-  { key: "Desserts", label: "Desserts", emoji: "🍨" },
-  { key: "Seafood", label: "Seafood", emoji: "🦐" },
+  { key: "", label: "All" },
+  { key: "North Indian", label: "North Indian" },
+  { key: "South Indian", label: "South Indian" },
+  { key: "Chinese", label: "Chinese" },
+  { key: "Biryani", label: "Biryani" },
+  { key: "Street Food", label: "Street Food" },
+  { key: "Healthy", label: "Healthy" },
+  { key: "Desserts", label: "Desserts" },
+  { key: "Seafood", label: "Seafood" },
 ];
-
-const CUISINE_GRADIENTS: Record<string, string> = {
-  "North Indian": "from-amber-500/90 to-orange-600/90",
-  "South Indian": "from-emerald-500/90 to-teal-600/90",
-  Chinese: "from-rose-500/90 to-red-600/90",
-  Biryani: "from-orange-500/90 to-amber-600/90",
-  "Street Food": "from-pink-500/90 to-rose-600/90",
-  Healthy: "from-lime-500/90 to-emerald-600/90",
-  Desserts: "from-fuchsia-500/90 to-pink-600/90",
-  Seafood: "from-sky-500/90 to-blue-600/90",
-};
-
-const CUISINE_EMOJI: Record<string, string> = {
-  "North Indian": "🍛",
-  "South Indian": "🥞",
-  Chinese: "🍜",
-  Biryani: "🍚",
-  "Street Food": "🥟",
-  Healthy: "🥗",
-  Desserts: "🍨",
-  Seafood: "🦐",
-};
 
 export function ExploreRestaurants({
   city,
@@ -83,7 +62,9 @@ export function ExploreRestaurants({
   const [hiddenCount, setHiddenCount] = useState(0);
   const [menuLoading, setMenuLoading] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "ok" | "err"; text: string } | null>(
+    null
+  );
 
   const loadRestaurants = useCallback(async () => {
     setLoading(true);
@@ -145,17 +126,20 @@ export function ExploreRestaurants({
       if (!res.ok) {
         if (data?.error?.code === "CART_RESTAURANT_CONFLICT") {
           const ok = window.confirm(
-            "Your bag has items from another restaurant. Start a fresh bag from this restaurant?"
+            "Your bag has items from another restaurant. Replace your bag with this restaurant?"
           );
           if (ok) {
             await addDish(dish, true);
           }
           return;
         }
-        setFeedback(data?.error?.message ?? "Could not add this item.");
+        setFeedback({
+          tone: "err",
+          text: data?.error?.message ?? "Could not add this item.",
+        });
         return;
       }
-      setFeedback(`Added ${dish.name} to your bag`);
+      setFeedback({ tone: "ok", text: `Added ${dish.name} to your bag` });
       await onCartChanged();
     } finally {
       setAddingId(null);
@@ -165,38 +149,51 @@ export function ExploreRestaurants({
   if (selected) {
     return (
       <div className="flex h-full flex-col overflow-hidden">
-        <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <button
             type="button"
             onClick={() => setSelected(null)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-200"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream px-3 py-1.5 text-xs font-bold text-ink transition hover:border-ink/20"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
+            <ArrowLeft className="size-3.5" /> All kitchens
           </button>
-          <div className="text-right">
-            <div className="text-sm font-bold text-stone-900">{selected.name}</div>
-            <div className="text-[11px] text-stone-500">
-              {selected.cuisine} • ★ {selected.rating} • {selected.open_hours}
+          <div className="flex items-center gap-2.5 text-right">
+            <div>
+              <div className="text-sm font-extrabold text-ink">{selected.name}</div>
+              <div className="text-[11px] text-muted">
+                {selected.cuisine} · {selected.open_hours}
+              </div>
             </div>
+            <RatingBadge rating={selected.rating} />
           </div>
         </div>
 
         {feedback && (
-          <div className="mx-4 mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
-            {feedback}
+          <div
+            className={`mx-4 mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${
+              feedback.tone === "ok"
+                ? "bg-veg/10 text-veg"
+                : "bg-coral/10 text-coral"
+            }`}
+          >
+            {feedback.text}
           </div>
         )}
 
         <div className="flex-1 overflow-y-auto p-4">
           {hiddenCount > 0 && (
-            <p className="mb-3 rounded-xl bg-orange-50/70 px-3 py-2 text-xs text-orange-800">
-              Showing dishes tailored to your diet &amp; allergies ({hiddenCount} hidden).
+            <p className="mb-3 rounded-xl border border-brand/20 bg-brand/5 px-3 py-2 text-xs font-medium text-ink">
+              Showing dishes that fit your profile ({hiddenCount} hidden for diet/allergies).
             </p>
           )}
           {menuLoading ? (
-            <div className="py-12 text-center text-sm text-stone-400">Loading menu...</div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-28 animate-pulse rounded-2xl bg-cream" />
+              ))}
+            </div>
           ) : menuDishes.length === 0 ? (
-            <div className="py-12 text-center text-sm text-stone-500">
+            <div className="py-12 text-center text-sm text-muted">
               No matching dishes fit your preferences here.
             </div>
           ) : (
@@ -204,42 +201,31 @@ export function ExploreRestaurants({
               {menuDishes.map((dish) => (
                 <div
                   key={dish.id}
-                  className="flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm transition hover:border-orange-200 hover:shadow-md"
+                  className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 transition hover:border-brand/40 hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`inline-block h-3 w-3 shrink-0 rounded-sm border ${
-                            dish.veg_type === "veg"
-                              ? "border-emerald-600 bg-emerald-500"
-                              : dish.veg_type === "egg"
-                                ? "border-amber-600 bg-amber-400"
-                                : "border-red-600 bg-red-500"
-                          }`}
-                        />
-                        <h4 className="text-sm font-bold text-stone-900">{dish.name}</h4>
+                      <div className="flex items-center gap-2">
+                        <VegMark vegType={dish.veg_type} />
+                        <h4 className="text-sm font-bold text-ink">{dish.name}</h4>
                       </div>
-                      <span className="shrink-0 text-sm font-extrabold text-stone-900">
+                      <span className="shrink-0 text-sm font-extrabold tabular-nums text-ink">
                         ₹{dish.price}
                       </span>
                     </div>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-stone-500">
-                      <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-700">
-                        <Star className="h-3 w-3 fill-emerald-600 text-emerald-600" />
-                        {dish.rating}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5">
-                        <Clock className="h-3 w-3" /> {dish.eta_minutes}m
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-muted">
+                      <RatingBadge rating={dish.rating} />
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3" /> {dish.eta_minutes} min
                       </span>
                       {dish.spice_level >= 3 && (
-                        <span className="inline-flex items-center gap-0.5 text-rose-600">
-                          <Flame className="h-3 w-3" /> Spice {dish.spice_level}/5
+                        <span className="inline-flex items-center gap-0.5 text-coral">
+                          <Flame className="size-3" /> Spice {dish.spice_level}/5
                         </span>
                       )}
                       {dish.jain_friendly && (
-                        <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                        <span className="rounded-full bg-veg/10 px-2 py-0.5 font-bold text-veg">
                           Jain
                         </span>
                       )}
@@ -250,10 +236,10 @@ export function ExploreRestaurants({
                     type="button"
                     disabled={addingId === dish.id}
                     onClick={() => void addDish(dish)}
-                    className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-orange-50 py-2 text-xs font-bold text-orange-600 transition hover:bg-orange-500 hover:text-white disabled:opacity-50"
+                    className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-veg/30 bg-veg/5 py-2 text-xs font-extrabold text-veg transition hover:bg-veg hover:text-surface disabled:opacity-50"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    {addingId === dish.id ? "Adding..." : "Add to bag"}
+                    <Plus className="size-3.5" />
+                    {addingId === dish.id ? "Adding..." : "Add"}
                   </button>
                 </div>
               ))}
@@ -266,15 +252,15 @@ export function ExploreRestaurants({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="space-y-3 border-b border-stone-100 p-4">
+      <div className="space-y-3 border-b border-line p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search dishes or restaurants in ${city}...`}
-            className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pr-4 pl-10 text-sm outline-none transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
+            placeholder={`Search dishes or kitchens in ${city}...`}
+            className="w-full rounded-2xl border border-line bg-cream py-2.5 pr-4 pl-10 text-sm outline-none transition focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/15"
           />
         </div>
 
@@ -284,14 +270,13 @@ export function ExploreRestaurants({
               key={c.key}
               type="button"
               onClick={() => setCuisine(c.key)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 cuisine === c.key
-                  ? "bg-stone-900 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-stone-600 hover:border-orange-300 hover:text-orange-600"
+                  ? "bg-ink text-cream shadow-sm"
+                  : "border border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
               }`}
             >
-              <span>{c.emoji}</span>
-              <span>{c.label}</span>
+              {c.label}
             </button>
           ))}
         </div>
@@ -299,67 +284,52 @@ export function ExploreRestaurants({
 
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="h-36 animate-pulse rounded-2xl bg-stone-100"
-              />
+              <div key={n} className="h-48 animate-pulse rounded-3xl bg-cream" />
             ))}
           </div>
         ) : restaurants.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-sm font-semibold text-stone-600">
-              No matching open restaurants in {city}
+          <div className="py-14 text-center">
+            <p className="text-sm font-bold text-ink">
+              No matching open kitchens in {city}
             </p>
-            <p className="mt-1 text-xs text-stone-400">
-              Try another cuisine or ask Genie for alternatives tailored to your diet.
+            <p className="mt-1 text-xs text-muted">
+              Try another cuisine or ask Genie for safe alternatives.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {restaurants.map((r) => {
-              const grad =
-                CUISINE_GRADIENTS[r.cuisine] ?? "from-orange-500/90 to-rose-500/90";
-              const emoji = CUISINE_EMOJI[r.cuisine] ?? "🍽️";
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => void openMenu(r)}
-                  className="group overflow-hidden rounded-2xl border border-stone-200/80 bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-lg"
-                >
-                  <div
-                    className={`relative flex h-20 items-end justify-between bg-gradient-to-br ${grad} p-3 text-white`}
-                  >
-                    <span className="text-xs font-bold uppercase tracking-wide opacity-90">
-                      {r.cuisine}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {restaurants.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => void openMenu(r)}
+                className="group flex flex-col gap-2.5 text-left"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-line/40">
+                  <img
+                    src={getCuisineImage(r.cuisine)}
+                    alt={`${r.cuisine} food from ${r.name}`}
+                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {r.min_eta_minutes !== null && (
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm backdrop-blur">
+                      <Clock className="size-3 text-brand" /> {r.min_eta_minutes} min
                     </span>
-                    <span className="text-3xl drop-shadow-sm transition-transform group-hover:scale-110">
-                      {emoji}
-                    </span>
+                  )}
+                </div>
+                <div className="flex items-start justify-between gap-2 px-0.5">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-extrabold text-ink">{r.name}</h3>
+                    <p className="text-xs text-muted">
+                      {r.cuisine} · {r.matching_dish_count} dishes for you
+                    </p>
                   </div>
-                  <div className="p-3.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="truncate text-sm font-bold text-stone-900">
-                        {r.name}
-                      </h3>
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
-                        {r.rating} ★
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center gap-2 text-xs text-stone-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" />{" "}
-                        {r.min_eta_minutes ? `${r.min_eta_minutes} min` : r.open_hours}
-                      </span>
-                      <span>•</span>
-                      <span>{r.matching_dish_count} dishes for you</span>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                  <RatingBadge rating={r.rating} />
+                </div>
+              </button>
+            ))}
           </div>
         )}
       </div>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin, Package, Sparkles, User, UtensilsCrossed } from "lucide-react";
+import { LogOut, MapPin, Package, Sparkles, User } from "lucide-react";
+import { BrandMark } from "./ui-primitives";
 
 export interface HeaderUser {
   id: string;
@@ -19,6 +20,12 @@ export interface HeaderUser {
   };
 }
 
+const NAV = [
+  { href: "/", label: "Order", icon: Sparkles },
+  { href: "/orders", label: "Orders", icon: Package },
+  { href: "/profile", label: "Profile", icon: User },
+];
+
 export function AppHeader({ user }: { user: HeaderUser | null }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -29,74 +36,68 @@ export function AppHeader({ user }: { user: HeaderUser | null }) {
     router.refresh();
   };
 
-  const navClass = (href: string) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-all ${
-      pathname === href
-        ? "bg-orange-500 text-white shadow-sm shadow-orange-500/25"
-        : "text-stone-600 hover:bg-orange-50 hover:text-orange-600"
-    }`;
-
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-white/85 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/25">
-            <UtensilsCrossed className="h-4.5 w-4.5" />
-          </span>
-          <div className="leading-none">
-            <span className="text-lg font-extrabold tracking-tight text-stone-900">
-              twiggy
-            </span>
-            <span className="ml-1 rounded-md bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-700">
-              Genie
-            </span>
-          </div>
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/75 backdrop-blur-xl supports-[backdrop-filter]:bg-cream/65">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-5">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="Twiggy home">
+            <BrandMark />
+            <span className="text-lg font-extrabold tracking-tight text-ink">Twiggy</span>
+          </Link>
 
-        {user ? (
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <Link href="/" className={navClass("/")}>
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Order</span>
-            </Link>
-            <Link href="/orders" className={navClass("/orders")}>
-              <Package className="h-3.5 w-3.5" />
-              <span>Orders</span>
-            </Link>
-            <Link href="/profile" className={navClass("/profile")}>
-              <User className="h-3.5 w-3.5" />
-              <span>Profile</span>
-            </Link>
-
+          {user && (
             <Link
               href="/profile"
-              className="ml-2 hidden items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-orange-300 hover:bg-orange-50 md:flex"
+              className="hidden items-center gap-2 rounded-full border border-line bg-surface/80 py-1.5 pr-3 pl-2.5 text-sm transition hover:border-brand/40 md:flex"
             >
-              <MapPin className="h-3.5 w-3.5 text-orange-500" />
-              <span className="font-semibold">{user.profile.city}</span>
-              <span className="text-stone-300">|</span>
-              <span className="capitalize">{user.profile.diet}</span>
+              <MapPin className="size-4 text-brand" aria-hidden="true" />
+              <span className="font-semibold text-ink">{user.profile.city}</span>
+              <span className="max-w-48 truncate text-muted">{user.profile.addressText}</span>
             </Link>
+          )}
+        </div>
 
+        {user ? (
+          <nav aria-label="Primary" className="flex items-center gap-1">
+            {NAV.map(({ href, label, icon: Icon }) => {
+              const active = pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-ink text-cream"
+                      : "text-muted hover:bg-surface/80 hover:text-ink"
+                  }`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{label}</span>
+                  <span className="sr-only sm:hidden">{label}</span>
+                </Link>
+              );
+            })}
             <button
               onClick={handleLogout}
               title="Log out"
-              className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+              aria-label="Log out"
+              className="ml-1 inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-coral/40 hover:bg-coral/5 hover:text-coral"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="size-4" />
             </button>
           </nav>
         ) : (
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="rounded-full px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition hover:bg-surface hover:text-ink"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-orange-500/25 transition hover:brightness-105"
+              className="rounded-full bg-linear-to-r from-brand to-coral px-5 py-2 text-sm font-bold text-surface shadow-sm shadow-coral/25 transition hover:brightness-105"
             >
               Get started
             </Link>
