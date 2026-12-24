@@ -11,6 +11,7 @@ import {
   Receipt,
   XCircle,
 } from "lucide-react";
+import { LoopVideo } from "./LoopVideo";
 
 export interface TrackedOrder {
   id: string;
@@ -120,6 +121,25 @@ export function LiveOrderCard({
 
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+      {!isCancelled && order.status !== "DELIVERED" && (
+        <div className="relative h-36 w-full overflow-hidden bg-ink">
+          <LoopVideo
+            src="/media/rider-loop.mp4"
+            poster="/media/rider-poster.jpg"
+            label="Delivery rider heading out at dusk"
+            className="size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-ink/20 to-transparent" />
+          <div className="absolute right-4 bottom-3 left-4 flex items-center justify-between gap-2 text-xs font-bold text-cream">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1 backdrop-blur">
+              <Bike className="size-3.5 text-brand" />
+              {order.status === "OUT_FOR_DELIVERY"
+                ? `On the way · ETA ~${order.eta_minutes} min`
+                : `${order.status.replaceAll("_", " ")} · ETA ~${order.eta_minutes} min`}
+            </span>
+          </div>
+        </div>
+      )}
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

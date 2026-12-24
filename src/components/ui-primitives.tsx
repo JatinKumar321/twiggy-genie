@@ -60,14 +60,11 @@ export function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
 }
 
 export const CUISINE_IMAGES: Record<string, string> = {
-  "North Indian":
-    "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=75",
-  "South Indian":
-    "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=75",
+  "North Indian": "/media/tandoor.jpg",
+  "South Indian": "/media/dosa.jpg",
   Chinese:
     "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=75",
-  Biryani:
-    "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=75",
+  Biryani: "/media/biryani.jpg",
   "Street Food":
     "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=75",
   Healthy:

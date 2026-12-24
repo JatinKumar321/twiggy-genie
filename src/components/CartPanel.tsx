@@ -202,11 +202,18 @@ export function CartPanel({
         {loading && !cart ? (
           <div className="py-10 text-center text-sm text-muted">Loading bag...</div>
         ) : !cart || cart.items.length === 0 ? (
-          <div className="py-14 text-center">
-            <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-cream text-muted">
-              <ShoppingBag className="size-7" />
-            </span>
-            <p className="mt-3 text-sm font-bold text-ink">Your bag is empty</p>
+          <div className="py-12 text-center">
+            <div className="relative mx-auto size-24">
+              <img
+                src="/media/biryani.jpg"
+                alt="Warm bowl of biryani waiting to be ordered"
+                className="size-24 rounded-full object-cover shadow-md ring-4 ring-cream"
+              />
+              <span className="absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full bg-linear-to-br from-brand to-coral text-surface shadow-md ring-2 ring-surface">
+                <ShoppingBag className="size-4" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="mt-4 text-sm font-bold text-ink">Your bag is empty</p>
             <p className="mt-1 text-xs text-muted">
               Chat with Genie or browse kitchens to add dishes.
             </p>

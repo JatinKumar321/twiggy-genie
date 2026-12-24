@@ -266,6 +266,46 @@ export function ExploreRestaurants({
           />
         </div>
 
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setCuisine("South Indian");
+            }}
+            className="group relative h-20 overflow-hidden rounded-2xl bg-ink text-left"
+          >
+            <img
+              src="/media/dosa.jpg"
+              alt="Crispy South Indian dosa breakfast"
+              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-linear-to-r from-ink/75 via-ink/35 to-transparent" />
+            <span className="absolute bottom-2.5 left-3.5 text-sm font-extrabold text-cream">
+              South Indian breakfast
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setCuisine("North Indian");
+            }}
+            className="group relative h-20 overflow-hidden rounded-2xl bg-ink text-left"
+          >
+            <img
+              src="/media/tandoor.jpg"
+              alt="Freshly grilled North Indian tandoor dishes"
+              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-linear-to-r from-ink/75 via-ink/35 to-transparent" />
+            <span className="absolute bottom-2.5 left-3.5 text-sm font-extrabold text-cream">
+              Fresh off the tandoor
+            </span>
+          </button>
+        </div>
+
         <div className="flex flex-wrap gap-2 pb-0.5">
           {CUISINES.map((c) => (
             <button

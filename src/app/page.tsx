@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { ArrowRight, Check, Clock, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { ChatWorkspace } from "@/components/ChatWorkspace";
+import { LoopVideo } from "@/components/LoopVideo";
 import {
   getCuisineImage,
   RatingBadge,
@@ -18,14 +19,20 @@ const STEPS = [
   {
     title: "Say what you crave",
     body: "“Something spicy under ₹300, no peanuts.” Plain English or Hinglish works.",
+    image: "/media/step-crave.jpg",
+    alt: "Ordering dinner comfortably from a sofa",
   },
   {
     title: "Genie checks it",
     body: "Diet, allergens, hours, prices and delivery time — checked before it hits your bag.",
+    image: "/media/step-check.jpg",
+    alt: "Chef carefully plating fresh curry",
   },
   {
     title: "You confirm",
     body: "Nothing is placed until you confirm. Orders above ₹2,000 ask a second time.",
+    image: "/media/step-confirm.jpg",
+    alt: "Fresh food bag handed over at the doorstep",
   },
 ];
 
@@ -134,10 +141,11 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-2xl shadow-ink/10 sm:aspect-[5/5]">
-              <img
-                src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1100&q=75"
-                alt="A spread of fragrant Indian curries and fresh breads"
+            <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-ink/10 shadow-2xl shadow-ink/10 sm:aspect-[5/5]">
+              <LoopVideo
+                src="/media/hero-loop.mp4"
+                poster="/media/hero-poster.jpg"
+                label="Close-ups of biryani, crispy dosa, and freshly grilled tikka"
                 className="size-full object-cover"
               />
             </div>
@@ -195,9 +203,16 @@ export default async function HomePage() {
             <ol className="grid gap-6 md:grid-cols-3">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="flex flex-col gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-cream">
-                    {i + 1}
-                  </span>
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-line/40">
+                    <img
+                      src={s.image}
+                      alt={s.alt}
+                      className="size-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-cream shadow-md">
+                      {i + 1}
+                    </span>
+                  </div>
                   <h3 className="text-lg font-bold text-ink">{s.title}</h3>
                   <p className="text-sm leading-relaxed text-muted">{s.body}</p>
                 </li>
