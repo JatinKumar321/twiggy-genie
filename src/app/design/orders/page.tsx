@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bike, Check, ChefHat, ClipboardCheck, House, MapPin, Phone, Receipt, RotateCcw } from "lucide-react";
 import { DISHES, RESTAURANTS, USER, formatINR } from "@/components/design/mock-data";
 import { VegMark } from "@/components/design/primitives";
+import { LoopVideo } from "@/components/design/LoopVideo";
 
 export const metadata: Metadata = {
   title: "Your orders — Twiggy",
@@ -35,6 +36,19 @@ function LiveTracker() {
       aria-labelledby="live-heading"
       className="overflow-hidden rounded-3xl border border-line bg-surface shadow-xl shadow-ink/5"
     >
+      <div className="relative aspect-[16/7] overflow-hidden">
+        <LoopVideo
+          src="/design/media/rider-loop.mp4"
+          poster="/design/media/rider-poster.jpg"
+          label="A delivery partner riding a scooter through a tree-lined Bengaluru street at dusk"
+          className="size-full object-cover"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-ink/70 to-transparent" />
+        <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-bold text-ink backdrop-blur">
+          <MapPin className="size-3.5 text-coral" aria-hidden="true" />
+          Passing 100 Feet Road · 1.8 km away
+        </span>
+      </div>
       <div className="flex flex-col gap-6 p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">

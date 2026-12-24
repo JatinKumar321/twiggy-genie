@@ -2,11 +2,27 @@ import Link from "next/link";
 import { ArrowRight, Check, Clock, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { DISHES, RESTAURANTS, formatINR } from "@/components/design/mock-data";
 import { RatingBadge, VegMark } from "@/components/design/primitives";
+import { LoopVideo } from "@/components/design/LoopVideo";
 
 const STEPS = [
-  { title: "Say what you crave", body: "“Something spicy for two, no nuts.” Plain words are enough." },
-  { title: "Genie checks it", body: "Diet, allergens, prices and delivery time — verified before it hits your bag." },
-  { title: "You confirm", body: "Nothing is ordered until you tap Place Order. Big orders need a second yes." },
+  {
+    title: "Say what you crave",
+    body: "“Something spicy for two, no nuts.” Plain words are enough.",
+    image: "/design/media/step-crave.jpg",
+    alt: "A woman relaxing on a sofa, typing a food request on her phone",
+  },
+  {
+    title: "Genie checks it",
+    body: "Diet, allergens, prices and delivery time — verified before it hits your bag.",
+    image: "/design/media/step-check.jpg",
+    alt: "A chef garnishing a copper bowl of curry in a restaurant kitchen",
+  },
+  {
+    title: "You confirm",
+    body: "Nothing is ordered until you tap Place Order. Big orders need a second yes.",
+    image: "/design/media/step-confirm.jpg",
+    alt: "A delivery partner handing a paper food bag to a smiling customer at her door",
+  },
 ];
 
 function HeroVisual() {
@@ -14,9 +30,10 @@ function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-md lg:max-w-none">
       <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] sm:aspect-[5/5]">
-        <img
-          src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1100&q=75"
-          alt="A bowl of fragrant biryani with curries on the side"
+        <LoopVideo
+          src="/design/media/hero-loop.mp4"
+          poster="/design/media/hero-poster.jpg"
+          label="Slow close-ups of biryani, masala dosa and paneer tikka"
           className="size-full object-cover"
         />
       </div>
@@ -112,9 +129,12 @@ export default function DesignLandingPage() {
           <ol className="grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex flex-col gap-3">
-                <span className="flex size-9 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-cream">
-                  {i + 1}
-                </span>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+                  <img src={s.image} alt={s.alt} className="size-full object-cover" loading="lazy" />
+                  <span className="absolute left-3 top-3 flex size-9 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-cream shadow-lg">
+                    {i + 1}
+                  </span>
+                </div>
                 <h3 className="text-lg font-bold text-ink">{s.title}</h3>
                 <p className="text-sm leading-relaxed text-muted">{s.body}</p>
               </li>

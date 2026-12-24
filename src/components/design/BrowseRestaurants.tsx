@@ -172,6 +172,31 @@ export function BrowseRestaurants({ onAdd }: { onAdd: (d: Dish) => void }) {
         />
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { img: "/design/media/dosa.jpg", title: "South Indian breakfast", sub: "Dosas from ₹99", id: "south-indian" as CuisineId, alt: "Crisp ghee masala dosa on a banana leaf with chutney and filter coffee" },
+          { img: "/design/media/tandoor.jpg", title: "Fresh off the tandoor", sub: "Tikkas & kebabs", id: "biryani" as CuisineId, alt: "Paneer and chicken tikka skewers over glowing charcoal" },
+        ].map((p) => (
+          <button
+            key={p.title}
+            type="button"
+            onClick={() => setCuisine(p.id)}
+            className="group relative aspect-[16/9] overflow-hidden rounded-2xl text-left"
+          >
+            <img
+              src={p.img}
+              alt={p.alt}
+              className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />
+            <span className="absolute inset-x-3 bottom-2.5 flex flex-col">
+              <span className="text-sm font-extrabold leading-tight text-surface text-balance">{p.title}</span>
+              <span className="text-xs font-semibold text-cream/85">{p.sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
       <div role="group" aria-label="Filter by cuisine" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {CUISINES.map(({ id, label }) => {
           const Icon = CUISINE_ICONS[id];

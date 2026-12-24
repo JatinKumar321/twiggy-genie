@@ -125,7 +125,12 @@ export function BagPanel({
   if (lines.length === 0 || !restaurant) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-line bg-surface/60 p-10 text-center">
-        <ShoppingBag className="size-10 text-line" aria-hidden="true" />
+        <div className="relative">
+          <img src="/design/media/biryani.jpg" alt="" className="size-24 rounded-full object-cover shadow-lg shadow-ink/10" />
+          <span className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full border-4 border-cream bg-ink text-cream">
+            <ShoppingBag className="size-4" aria-hidden="true" />
+          </span>
+        </div>
         <h2 className="text-lg font-extrabold text-ink">Your bag is empty</h2>
         <p className="text-sm leading-relaxed text-muted">Ask Genie or browse restaurants to add something tasty.</p>
       </div>
