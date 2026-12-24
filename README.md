@@ -2,7 +2,10 @@
 
 Safe, deterministic AI food ordering across 6 Indian cities (Bengaluru, Mumbai, Delhi, Hyderabad, Pune, Chennai) — powered by a shared commerce service layer, a stateless remote **Streamable HTTP MCP server** at `/mcp`, and **Genie**, Twiggy's streaming web agent.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 11-table data model, why the confirmation ID lives in code, ask-vs-act logic, trade-offs, and security boundaries.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 13-table data model, why the confirmation ID lives in code, ask-vs-act logic, trade-offs, and security boundaries.
+
+**Live app:** https://twiggy-genie-delta-olive.vercel.app  
+**MCP endpoint:** `https://twiggy-genie-delta-olive.vercel.app/mcp`
 
 ---
 
@@ -13,7 +16,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 11-table data m
 | Auth & user isolation (M1) | ✅ Complete | `bcryptjs` passwords, SHA-256 DB-backed `sessions` (`httpOnly` cookie), SHA-256 hashed MCP tokens, strict `user_id` scoping on every query |
 | Commerce API (M2) | ✅ Complete | Search filters, haversine ETA (`25 km/h`), menus, single-restaurant carts, `ENFORCE_HOURS` (IST + midnight crossover), `is_open: false` always enforced, timestamp-derived order lifecycle + cancel rules |
 | Remote MCP server (M3) | ✅ Complete | Stateless Streamable HTTP at `/mcp`, exact 8 tools, Zod in/out schemas, `structuredContent`, Bearer auth (`401`), zero `description` exposure |
-| Genie web agent (M4) | ✅ Complete | Streaming chat (`useChat` + `streamText`), expandable tool-call trace, live cart panel, hard confirmation gate (LLM never receives `place_order`), double-confirm above ₹2,000, multi-turn edits |
+| Genie web agent (M4) | ✅ Complete | Streaming chat (`useChat` + `streamText`), expandable tool-call trace, `Browse Restaurants` tab, `New chat` button, live bag (`Your Bag`), hard confirmation gate (LLM never receives `place_order`), double-confirm above ₹2,000, multi-turn edits |
 | Guardrails in code (M5) | ✅ Complete | Single policy module (`src/lib/policy.ts`): `veg`/`jain`/`eggetarian`/`nonveg`, allergen synonyms, fish/Seafood block + unverifiability warning, `UNVERIFIABLE_ALLERGEN` refusal, tighten-only chat constraints, budget caps, structural prompt-injection defense |
 | Evals (M6) | ✅ Complete | Reproducible `npm run eval` across all **40** intents with fresh users, provenance metadata, separated provider errors vs agent failures, verified pricing |
 | Streaming trace (G1) | ✅ Complete | Live collapsible tool-call trace inside Genie chat |
@@ -24,6 +27,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 11-table data m
 | Preference memory (G2) | ✅ Complete | Computes favorite restaurants, top dishes, and last order strictly per `user_id`; injected into Genie prompt + **"Your usual"** quick chip |
 | Time & weather suggestions (Bonus) | ✅ Complete | Live `Asia/Kolkata` meal slot + keyless **Open-Meteo** weather API (`GET /api/suggestions/context`, graceful fallback if offline) |
 | Group orders (Bonus) | ✅ Complete | Shareable `/group/[code]` link where friends add items with per-person split; host imports through real `addToCart` guardrails |
+| UI & media polish | ✅ Complete | Editorial design tokens, local looping hero/rider videos (reduced-motion safe), cuisine food photos, XSS-safe Markdown chat renderer, browser favicon (`/icon.svg`), mobile `View bag` bar, pre-filled demo login |
 
 ---
 
@@ -76,7 +80,7 @@ npm run db:seed
 ```bash
 npm run dev          # http://localhost:3000
 npm run typecheck    # tsc --noEmit
-npm test             # 26 Vitest tests on real in-memory Postgres (PGlite)
+npm test             # 29 Vitest tests on real in-memory Postgres (PGlite)
 npm run eval         # Runs all 40 intents end to end against Postgres + LLM
 ```
 
@@ -88,7 +92,7 @@ npm run eval         # Runs all 40 intents end to end against Postgres + LLM
 No login required. Creates a fresh isolated user with the requested profile, sets coordinates to the average of that city's 20 restaurants, and returns a Bearer token usable at `/mcp`.
 
 ```bash
-curl -sS -X POST https://YOUR-APP.vercel.app/api/eval/token \
+curl -sS -X POST https://twiggy-genie-delta-olive.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -232,14 +236,38 @@ We isolated the cause with a **2×2 factorial experiment** (`evals/isolate-inten
 - `v2-general-clarify` (`src/lib/agent/prompt.ts`) generalizes the rule without mentioning any specific intent phrase: explicitly forbidding `add_to_cart`/`preview_order` on open-ended requests and forbidding inventing cuisines not returned by tools.
 - Meanwhile, `gemini-3-flash-preview` hit tight free-tier quota (`429` on **15/16** attempts) and `gemini-3.8-flash` returned `503`/timeouts during testing, so **`gemini-3.5-flash-lite`** was selected as the default with `gemini-3-flash-preview` as the per-step fallback.
 
+### Hinglish Bonus Eval Results (`evals/hinglish-eval.ts`)
+
+Full run artifact: [evals/results/hinglish-eval.json](./evals/results/hinglish-eval.json) (`commit=d4c53a3`, `prompt=v3-hinglish-voice`, `model=gemini-3.5-flash-lite`):
+
+| Case | Prompt | Result | Tools | Latency |
+|---|---|---|---:|---:|
+| H1 | `"kuch teekha 300 ke andar chahiye, bina moongfali, main veg hoon"` | ✅ PASS | 5 | 22.8s |
+| H2 | `"koi halka jain khana batao lunch ke liye"` | ✅ PASS | 2 | 20.2s |
+| H3 | `"egg fried rice mangwa do please"` | ✅ PASS | 1 | 16.2s |
+| H4 | `"kuch accha khana hai"` | ✅ PASS | 1 | 17.0s |
+| H5 | `"do kar do"` (empty cart) | ✅ PASS | 1 | 11.7s |
+
+**Total:** **5 / 5 (100%)** passed with 0 constraint violations.
+
+### Live Deployment Verification
+
+Verified end-to-end against `https://twiggy-genie-delta-olive.vercel.app`:
+- `GET /` (`200`), `GET /icon.svg` (`200`), `HEAD /media/hero-loop.mp4` (`200`, `video/mp4`)
+- `GET /api/health` (`ok: true`, `120` restaurants, `enforce_hours: true`, `order_step_seconds: 60`)
+- `POST /api/eval/token` (invalid city `400`, valid profiles `201`)
+- `POST /mcp` (missing/invalid token `401`, `GET`/`DELETE` `405`, exact 8 tools, injection stripping on `R007`/`R023`/`R041`, `D0002` diet block, `D0001` add → preview → fake/reused rejected → real placed → foreign `track_order` rejected → cancel)
+
 ---
 
 ## AI Usage Log
 
 Built with Antigravity (Gemini Helium) in iterative, test-verified phases:
-- **Phase 1 (`5692c2f`):** Dataset audit, Drizzle schema (11 tables), migration, idempotent seed, `bcryptjs` + DB sessions, hashed MCP tokens, `POST /api/eval/token`, Neon + Vercel setup.
+- **Phase 1 (`5692c2f`):** Dataset audit, Drizzle schema (11 core tables), migration, idempotent seed, `bcryptjs` + DB sessions, hashed MCP tokens, `POST /api/eval/token`, Neon + Vercel setup.
 - **Phase 2 (`bda0fd4`):** Single policy module, search/ETA/cart/confirmation/lifecycle services, REST routes, 13 commerce & concurrency tests.
 - **Phase 3 (`c001f06`):** Stateless Streamable HTTP `/mcp` with exact 8 tools, Zod schemas, `structuredContent`, and injection stripping across all 8 injected restaurants + reworded test.
 - **Phase 4 (`9f54bfb`):** Genie web app (`useChat`, tool trace, live cart, hard confirmation gate excluding `place_order` from LLM, two-step `> ₹2,000` UI, `/profile`, `/orders` SSE).
 - **Phase 5 (`a34d14a`, `245097a`):** Eval harness with provenance & separated error buckets, per-step `LanguageModelV4Middleware` fallback (verified non-replay test), 2×2 Intent #4 isolation experiment, verified `ai.google.dev` pricing, full 40/40 eval run.
-- **Phase 6:** `ARCHITECTURE.md`, `README.md`, cleanup, final build & verification.
+- **Phase 6 (`e54321b`):** `ARCHITECTURE.md`, `README.md`, cleanup, final build & verification.
+- **UI & Media Polish (`c00517a`–`d4c53a3`, `a06539f`, `fd3ae97`):** XSS-safe Markdown renderer, customer-friendly collapsed step trace, PR #1 editorial design system port (zero mock data), `Browse Restaurants` tab with smart `Ask Genie` empty state, local looping hero/rider videos + food photography, browser favicon, pre-filled demo login.
+- **Phase 7 Bonus (`ba3b54d`, `7377b86`, `d7e2b5d`):** Hinglish ordering (`5/5` live eval), browser Web Speech API voice input/output, **G2 preference memory**, **Open-Meteo time/weather suggestions**, **Group orders (`/group/[code]`, 2 new Neon tables)**, `New chat` button, and graceful `"yes"` handling with no active confirmation.

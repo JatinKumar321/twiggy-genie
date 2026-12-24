@@ -51,7 +51,7 @@ flowchart TB
 
 ---
 
-## 2. Data Model (11 Postgres Tables)
+## 2. Data Model (13 Postgres Tables)
 
 Dataset IDs (`R001`–`R120`, `D0001`–`D3000`) are preserved verbatim as primary keys.
 
@@ -68,6 +68,8 @@ Dataset IDs (`R001`–`R120`, `D0001`–`D3000`) are preserved verbatim as prima
 | `confirmations` | Single-use preview tokens | `id` (`cnf_...`), `user_id`, `cart_id`, `address_snapshot`, `total`, `cart_hash` (SHA-256), `requires_extra_confirmation`, `awaiting_high_value_confirm`, `expires_at` (+5m), `used_at`, `invalidated_at` |
 | `orders` | Placed orders | `user_id`, `restaurant_id`, `confirmation_id` **UNIQUE FK**, `total`, `eta_minutes`, `address_snapshot`, `warnings[]`, `placed_at`, `cancelled_at` |
 | `order_items` | Immutable line snapshots | `dish_name_snapshot`, `unit_price`, `quantity`, `line_total` |
+| `group_orders` | Shareable group ordering (Bonus) | `code` (`grp_...`) unique, `host_user_id` FK, `restaurant_id` FK, `status` (`OPEN\|IMPORTED\|CANCELLED`) |
+| `group_order_items` | Friends' group picks (Bonus) | unique `(group_order_id, participant_name, dish_id)`, `CHECK (quantity >= 1 AND quantity <= 50)`; host imports through real `addToCart` guardrails |
 
 Every query on `carts`, `confirmations`, `orders`, and `tokens` filters strictly by `user_id`. Accessing another user's order returns `404 NOT_FOUND`.
 
