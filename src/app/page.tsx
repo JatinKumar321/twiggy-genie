@@ -62,7 +62,7 @@ export default async function HomePage() {
     );
   }
 
-  // Real top-rated open restaurants from the database (zero mock data, no description column)
+  // Real top-rated open restaurants — deduplicated by cuisine for visual variety (zero mock data)
   let popular: Array<{
     id: string;
     name: string;
@@ -72,7 +72,7 @@ export default async function HomePage() {
     openHours: string;
   }> = [];
   try {
-    popular = await getDb()
+    const allOpen = await getDb()
       .select({
         id: restaurants.id,
         name: restaurants.name,
@@ -83,13 +83,24 @@ export default async function HomePage() {
       })
       .from(restaurants)
       .where(eq(restaurants.isOpen, true))
-      .orderBy(desc(restaurants.rating))
-      .limit(4);
+      .orderBy(desc(restaurants.rating));
+
+    const seenCuisine = new Set<string>();
+    for (const r of allOpen) {
+      if (seenCuisine.has(r.cuisine)) continue;
+      seenCuisine.add(r.cuisine);
+      popular.push(r);
+      if (popular.length === 4) break;
+    }
   } catch {
     popular = [];
   }
 
-  const featured = popular[0];
+  // Pick a savory/spicy cuisine for the hero preview card to match the floating craving bubble
+  const featured =
+    popular.find((r) =>
+      ["North Indian", "South Indian", "Biryani", "Chinese"].includes(r.cuisine)
+    ) ?? popular[0];
 
   return (
     <div className="min-h-screen bg-cream">
@@ -147,6 +158,7 @@ export default async function HomePage() {
                 poster="/media/hero-poster.jpg"
                 label="Close-ups of biryani, crispy dosa, and freshly grilled tikka"
                 className="size-full object-cover"
+                showControl
               />
             </div>
 
