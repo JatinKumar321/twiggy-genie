@@ -223,6 +223,53 @@ export const orderItems = pgTable(
   (t) => [index("order_items_order_id_idx").on(t.orderId)]
 );
 
+// ===========================================
+// Bonus: Group orders (shared link for friends)
+// ===========================================
+export type GroupOrderStatus = "OPEN" | "IMPORTED" | "CANCELLED";
+
+export const groupOrders = pgTable(
+  "group_orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(), // short shareable code grp_...
+    hostUserId: uuid("host_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id),
+    title: text("title").notNull().default("Group Order"),
+    status: text("status").$type<GroupOrderStatus>().notNull().default("OPEN"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("group_orders_host_idx").on(t.hostUserId)]
+);
+
+export const groupOrderItems = pgTable(
+  "group_order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    groupOrderId: uuid("group_order_id")
+      .notNull()
+      .references(() => groupOrders.id, { onDelete: "cascade" }),
+    participantName: text("participant_name").notNull(),
+    dishId: text("dish_id")
+      .notNull()
+      .references(() => dishes.id),
+    quantity: integer("quantity").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("group_order_items_unique_idx").on(
+      t.groupOrderId,
+      t.participantName,
+      t.dishId
+    ),
+    check("group_order_items_qty_check", sql`${t.quantity} >= 1 AND ${t.quantity} <= 50`),
+  ]
+);
+
 export type User = typeof users.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type Token = typeof tokens.$inferSelect;
@@ -233,3 +280,5 @@ export type CartItem = typeof cartItems.$inferSelect;
 export type Confirmation = typeof confirmations.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
+export type GroupOrder = typeof groupOrders.$inferSelect;
+export type GroupOrderItem = typeof groupOrderItems.$inferSelect;

@@ -11,6 +11,7 @@ import { isStandaloneConfirmation } from "@/lib/agent/confirmation";
 import { buildLlmToolsFromMcp, connectGenieMcp } from "@/lib/agent/mcp-client";
 import { buildGenieSystemPrompt } from "@/lib/agent/prompt";
 import { getLanguageModel, getLlmConfig } from "@/lib/llm/provider";
+import { getUserPreferenceMemory } from "@/lib/services/memory";
 import { armHighValueConfirmation, type OrderDTO } from "@/lib/services/order";
 import { handleRouteError, requireAuthUser } from "@/lib/services/session-http";
 
@@ -141,10 +142,11 @@ export async function POST(request: Request) {
     const model = getLanguageModel(llmConfig);
     const tools = buildLlmToolsFromMcp(mcp);
     const modelMessages = await convertToModelMessages(messages);
+    const memory = await getUserPreferenceMemory(db, user.userId).catch(() => null);
 
     const result = streamText({
       model,
-      system: buildGenieSystemPrompt(user.profile),
+      system: buildGenieSystemPrompt(user.profile, memory),
       messages: modelMessages,
       tools,
       stopWhen: stepCountIs(8),

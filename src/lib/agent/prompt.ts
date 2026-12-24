@@ -1,13 +1,35 @@
 import crypto from "crypto";
 import type { Profile } from "@/db/schema";
+import type { UserPreferenceMemory } from "@/lib/services/memory";
 
-export const PROMPT_VERSION = "v3-hinglish-voice";
+export const PROMPT_VERSION = "v4-memory-hinglish-voice";
 
-export function buildGenieSystemPrompt(profile: Profile): string {
+export function buildGenieSystemPrompt(
+  profile: Profile,
+  memory?: UserPreferenceMemory | null
+): string {
   const allergens =
     profile.allergens.length > 0 ? profile.allergens.join(", ") : "none declared";
   const budget =
     profile.defaultBudget !== null ? `₹${profile.defaultBudget}` : "not set";
+
+  let memoryBlock = "";
+  if (memory && memory.total_orders > 0) {
+    const favRests = memory.favorite_restaurants
+      .map((r) => `${r.name} (${r.order_count}x)`)
+      .join(", ");
+    const favDishes = memory.favorite_dishes
+      .slice(0, 4)
+      .map((d) => `${d.name} from ${d.restaurant_name} (${d.times_ordered}x, dish_id=${d.dish_id})`)
+      .join("; ");
+    const lastItems = memory.last_order
+      ? memory.last_order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")
+      : "";
+    memoryBlock = `\nPAST ORDER MEMORY (this user only — always re-validate via tools, never bypass current diet/allergens/hours):
+- Favorite spots: ${favRests}
+- Most ordered dishes: ${favDishes}
+${memory.last_order ? `- Last order: ${lastItems} from ${memory.last_order.restaurant_name} (₹${memory.last_order.total})\n` : ""}- If the user asks for "my usual" or greets casually, you can warmly offer their usual from their favorite restaurant — still call add_to_cart + preview_order and ask to confirm before placing.\n`;
+  }
 
   return `You are Twiggy Genie, a careful, concise food-ordering assistant for Twiggy across 6 Indian cities (Bengaluru, Mumbai, Delhi, Hyderabad, Pune, Chennai).
 
@@ -16,7 +38,7 @@ CURRENT USER PROFILE (enforced in server code; you cannot loosen these):
 - Delivery address (READ-ONLY — you have no tool to change it): ${profile.addressText}
 - Diet: ${profile.diet}
 - Allergens: ${allergens}
-- Default budget: ${budget}
+- Default budget: ${budget}${memoryBlock}
 
 SAFETY & STRUCTURAL RULES (non-negotiable):
 1. You DO NOT have a place_order tool and cannot place an order yourself. To prepare an order, add safe item(s) to the cart and call preview_order, then present the preview (restaurant, items, exact server total, ETA, address, any warnings) and ask the user to confirm (reply "yes" / "confirm" / "haan kar do" or click the Confirm button).

@@ -11,7 +11,9 @@ import {
   ShieldCheck,
   ShoppingBag,
   Trash2,
+  Users,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { TrackedOrder } from "./LiveOrderCard";
 import { VegMark } from "./ui-primitives";
 
@@ -67,9 +69,31 @@ export function CartPanel({
   onCartChanged: () => Promise<void>;
   onOrderPlaced: (order: TrackedOrder) => void;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [highValueStep, setHighValueStep] = useState(false);
+
+  const startGroupOrder = async () => {
+    if (!cart?.restaurant) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const res = await fetch("/api/group-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ restaurant_id: cart.restaurant.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setActionError(data?.error?.message ?? "Could not start group order.");
+        return;
+      }
+      router.push(`/group/${data.group_order.code}`);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const updateQty = async (dishId: string, nextQty: number) => {
     setBusy(true);
@@ -221,25 +245,36 @@ export function CartPanel({
         ) : (
           <div className="space-y-4">
             {cart.restaurant && (
-              <div className="rounded-2xl bg-cream p-3.5">
-                <div className="text-sm font-extrabold text-ink">
-                  {cart.restaurant.name}
+              <div className="flex items-start justify-between gap-2 rounded-2xl bg-cream p-3.5">
+                <div>
+                  <div className="text-sm font-extrabold text-ink">
+                    {cart.restaurant.name}
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span>{cart.restaurant.cuisine}</span>
+                    <span>·</span>
+                    <span>★ {cart.restaurant.rating.toFixed(1)}</span>
+                    <span>·</span>
+                    <span
+                      className={
+                        cart.restaurant.is_open_now
+                          ? "font-semibold text-veg"
+                          : "font-semibold text-coral"
+                      }
+                    >
+                      {cart.restaurant.is_open_now ? "Open now" : "Closed"}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                  <span>{cart.restaurant.cuisine}</span>
-                  <span>·</span>
-                  <span>★ {cart.restaurant.rating.toFixed(1)}</span>
-                  <span>·</span>
-                  <span
-                    className={
-                      cart.restaurant.is_open_now
-                        ? "font-semibold text-veg"
-                        : "font-semibold text-coral"
-                    }
-                  >
-                    {cart.restaurant.is_open_now ? "Open now" : "Closed"}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void startGroupOrder()}
+                  title="Share a link so friends can add items"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-[11px] font-bold text-ink transition hover:border-brand/40 hover:text-brand"
+                >
+                  <Users className="size-3.5" /> Group
+                </button>
               </div>
             )}
 

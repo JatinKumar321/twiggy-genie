@@ -21,6 +21,9 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, 11-table data m
 | Per-step LLM fallback | ✅ Complete | `LanguageModelV4Middleware` fails over per LLM call on `503`/`502`/`504`/timeout without replaying already-executed tool calls |
 | Hinglish ordering (Bonus) | ✅ Complete | Maps `teekha`, `bina moongfali`, `300 ke andar`, `do kar do`, `hata do`, `haan kar do`/`pakka kar do` to canonical server-enforced tool args (`5/5` live Hinglish eval) |
 | Voice ordering (Bonus) | ✅ Complete | Browser Web Speech APIs (`SpeechRecognition` `en-IN` mic input + `speechSynthesis` read-aloud toggle, zero extra API keys) |
+| Preference memory (G2) | ✅ Complete | Computes favorite restaurants, top dishes, and last order strictly per `user_id`; injected into Genie prompt + **"Your usual"** quick chip |
+| Time & weather suggestions (Bonus) | ✅ Complete | Live `Asia/Kolkata` meal slot + keyless **Open-Meteo** weather API (`GET /api/suggestions/context`, graceful fallback if offline) |
+| Group orders (Bonus) | ✅ Complete | Shareable `/group/[code]` link where friends add items with per-person split; host imports through real `addToCart` guardrails |
 
 ---
 

@@ -48,6 +48,15 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
   const [cart, setCart] = useState<CartState | null>(null);
   const [cartLoading, setCartLoading] = useState(true);
   const [latestOrder, setLatestOrder] = useState<TrackedOrder | null>(null);
+  const [contextTip, setContextTip] = useState<{
+    headline: string;
+    subtitle: string;
+    prompt: string;
+  } | null>(null);
+  const [usualMemory, setUsualMemory] = useState<{
+    total_orders: number;
+    last_order: { restaurant_name: string; items: Array<{ name: string; quantity: number }> } | null;
+  } | null>(null);
 
   // Voice ordering (browser Web Speech APIs — zero extra backend keys)
   const [voiceSupported, setVoiceSupported] = useState(false);
@@ -158,6 +167,18 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
 
   useEffect(() => {
     void fetchCart();
+    void fetch("/api/suggestions/context", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.headline && d?.prompt) setContextTip(d);
+      })
+      .catch(() => {});
+    void fetch("/api/preferences", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.total_orders > 0) setUsualMemory(d);
+      })
+      .catch(() => {});
   }, [fetchCart]);
 
   const { messages, sendMessage, status, error } = useChat({
@@ -304,6 +325,28 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
                   </p>
 
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    {usualMemory?.last_order && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void submitPrompt(
+                            `Order my usual from ${usualMemory.last_order!.restaurant_name}`
+                          )
+                        }
+                        className="rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-surface"
+                      >
+                        Your usual from {usualMemory.last_order.restaurant_name}?
+                      </button>
+                    )}
+                    {contextTip && (
+                      <button
+                        type="button"
+                        onClick={() => void submitPrompt(contextTip.prompt)}
+                        className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
+                      >
+                        {contextTip.headline}
+                      </button>
+                    )}
                     {QUICK_CRAVINGS.map((label) => (
                       <button
                         key={label}

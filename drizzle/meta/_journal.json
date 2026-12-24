@@ -8,6 +8,13 @@
       "when": 1798118901299,
       "tag": "0000_sour_karnak",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798129794721,
+      "tag": "0001_wild_marten_broadcloak",
+      "breakpoints": true
     }
   ]
 }

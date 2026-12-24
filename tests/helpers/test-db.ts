@@ -124,6 +124,26 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity integer NOT NULL,
   line_total integer NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS group_orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code text NOT NULL UNIQUE,
+  host_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  restaurant_id text NOT NULL REFERENCES restaurants(id),
+  title text NOT NULL DEFAULT 'Group Order',
+  status text NOT NULL DEFAULT 'OPEN',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS group_order_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  group_order_id uuid NOT NULL REFERENCES group_orders(id) ON DELETE CASCADE,
+  participant_name text NOT NULL,
+  dish_id text NOT NULL REFERENCES dishes(id),
+  quantity integer NOT NULL CHECK (quantity >= 1 AND quantity <= 50),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (group_order_id, participant_name, dish_id)
+);
 `;
 
 export interface TestDbContext {
