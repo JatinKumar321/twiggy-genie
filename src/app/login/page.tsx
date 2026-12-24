@@ -7,8 +7,8 @@ import { AppHeader } from "@/components/AppHeader";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("demo@twiggy.app");
+  const [password, setPassword] = useState("TwiggyDemo123!");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -82,18 +82,11 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-5 rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
-            <div className="font-semibold text-stone-700">Demo account</div>
+            <div className="font-semibold text-stone-700">Demo account pre-filled</div>
             <div className="mt-0.5 font-mono">demo@twiggy.app / TwiggyDemo123!</div>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail("demo@twiggy.app");
-                setPassword("TwiggyDemo123!");
-              }}
-              className="mt-2 font-medium text-orange-600 hover:underline"
-            >
-              Fill demo credentials
-            </button>
+            <div className="mt-1 text-stone-400">
+              Just click Log in above — or replace with your own account.
+            </div>
           </div>
 
           <p className="mt-5 text-center text-xs text-stone-500">
