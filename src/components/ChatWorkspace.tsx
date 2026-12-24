@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolOrDynamicToolName, isToolUIPart } from "ai";
-import { Mic, MicOff, Send, ShoppingBag, Sparkles, Store, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Send, ShoppingBag, Sparkles, SquarePen, Store, Volume2, VolumeX } from "lucide-react";
 import type { HeaderUser } from "./AppHeader";
 import { CartPanel, type CartState } from "./CartPanel";
 import { ExploreRestaurants } from "./ExploreRestaurants";
@@ -181,7 +181,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
       .catch(() => {});
   }, [fetchCart]);
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, setMessages, sendMessage, stop, status, error } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onFinish: ({ message }) => {
       void fetchCart();
@@ -203,6 +203,27 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
       behavior: "smooth",
     });
   }, [messages, latestOrder, status]);
+
+  const startNewChat = async () => {
+    stop();
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setMessages([]);
+    setLatestOrder(null);
+    setInput("");
+    setVoiceError(null);
+    setTab("chat");
+    // Reset any lingering chat-only constraints if bag is empty (never touches user profile!)
+    if (!cart || cart.items.length === 0) {
+      await fetch("/api/cart", { method: "DELETE" }).catch(() => {});
+    }
+    await fetchCart();
+  };
 
   const submitPrompt = async (text: string) => {
     const trimmed = text.trim();
@@ -263,7 +284,18 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
             </button>
           </div>
 
-          <div className="hidden items-center gap-3 pr-1 sm:flex">
+          <div className="flex items-center gap-2 pr-1">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void startNewChat()}
+                title="Start a new chat"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream px-2.5 py-1 text-[11px] font-bold text-ink transition hover:border-brand/40 hover:text-brand"
+              >
+                <SquarePen className="size-3.5" />
+                <span className="hidden sm:inline">New chat</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -276,7 +308,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
                 });
               }}
               title={speakReplies ? "Mute voice replies" : "Read replies aloud"}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition sm:inline-flex ${
                 speakReplies
                   ? "border-brand/40 bg-brand/10 text-brand"
                   : "border-line bg-cream text-muted hover:text-ink"
@@ -289,7 +321,7 @@ export function ChatWorkspace({ user }: { user: HeaderUser }) {
               )}
               {speakReplies ? "Voice on" : "Voice off"}
             </button>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+            <span className="hidden items-center gap-1.5 text-xs font-semibold text-muted md:inline-flex">
               <span className="size-2 rounded-full bg-veg" aria-hidden="true" />
               Genie online
             </span>

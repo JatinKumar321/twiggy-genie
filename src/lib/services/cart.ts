@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import type { AppDb } from "@/db";
 import {
   cartItems,
@@ -422,7 +422,7 @@ export async function clearCart(
     await tx.delete(cartItems).where(eq(cartItems.cartId, cartRow.id));
     await tx
       .update(carts)
-      .set({ restaurantId: null, updatedAt: now })
+      .set({ restaurantId: null, constraints: {}, updatedAt: now })
       .where(eq(carts.id, cartRow.id));
     await tx
       .update(confirmations)
@@ -573,6 +573,7 @@ export async function viewCart(
           gt(confirmations.expiresAt, now)
         )
       )
+      .orderBy(desc(confirmations.createdAt))
       .limit(1);
 
     if (

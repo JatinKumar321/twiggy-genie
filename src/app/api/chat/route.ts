@@ -135,6 +135,20 @@ export async function POST(request: Request) {
           { gate: "order_placed", order_id: order.id, order }
         );
       }
+
+      // Friendly response when user says "yes" with NO active confirmation (already placed, expired, or empty bag)
+      await mcp.close();
+      const itemCount = Number((cartRes.data as { item_count?: number })?.item_count ?? 0);
+      if (itemCount === 0) {
+        return streamStaticAssistantMessage(
+          "There's no pending order to confirm right now — your bag is empty (it may already have been placed!). Check **Orders** for live tracking, or tell me what you'd like to order next.",
+          { gate: "no_active_confirmation_empty" }
+        );
+      }
+      return streamStaticAssistantMessage(
+        "I don't have an active preview ready to confirm yet (it may have expired or your bag changed). Tap **Review Order** in your bag on the right, then confirm to place it!",
+        { gate: "no_active_confirmation_preview_needed" }
+      );
     }
 
     // Normal LLM agent turn — `place_order` is STRUCTURALLY EXCLUDED from `tools`
