@@ -2,6 +2,14 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-cream: #faf7f4;
+  --color-surface: #ffffff;
+  --color-brand: #f97316;
+  --color-coral: #f43f5e;
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-line: #ece4dc;
+  --color-veg: #16a34a;
 }
 
 :root {
