@@ -160,11 +160,11 @@ export function CartPanel({
     (highValueStep || Boolean(conf?.awaiting_high_value_confirm));
 
   return (
-    <aside className="flex h-full flex-col rounded-2xl border border-stone-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3.5">
-        <div className="flex items-center gap-2 font-semibold text-stone-900">
-          <ShoppingBag className="h-4 w-4 text-orange-600" />
-          <span>Live Cart</span>
+    <aside className="flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3.5">
+        <div className="flex items-center gap-2 font-bold text-stone-900">
+          <ShoppingBag className="h-4 w-4 text-orange-500" />
+          <span>Your Bag</span>
           {cart && cart.item_count > 0 && (
             <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-700">
               {cart.item_count}
@@ -189,9 +189,9 @@ export function CartPanel({
         ) : !cart || cart.items.length === 0 ? (
           <div className="py-12 text-center">
             <ShoppingBag className="mx-auto h-9 w-9 text-stone-200" />
-            <p className="mt-2 text-sm font-medium text-stone-500">Your cart is empty</p>
+            <p className="mt-2 text-sm font-semibold text-stone-600">Your bag is empty</p>
             <p className="mt-1 text-xs text-stone-400">
-              Ask Genie to find something safe and tasty!
+              Chat with Genie or browse restaurants to add dishes.
             </p>
           </div>
         ) : (
@@ -336,23 +336,23 @@ export function CartPanel({
               type="button"
               disabled={busy}
               onClick={handlePreview}
-              className="w-full rounded-xl bg-stone-900 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50"
+              className="w-full rounded-full bg-stone-900 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-stone-800 disabled:opacity-50"
             >
-              {busy ? "Checking guardrails..." : "Preview Order"}
+              {busy ? "Preparing summary..." : "Review Order"}
             </button>
           ) : needsSecondConfirm ? (
-            <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
+            <div className="space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-3">
               <p className="text-xs font-medium text-amber-900">
-                Order is ₹{conf.total} (above ₹2,000). Please confirm a second time to place it.
+                Your order is ₹{conf.total} (over ₹2,000). Please confirm once more to place it.
               </p>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handleConfirm(true)}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-600 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
-                {busy ? "Placing..." : `Confirm High-Value Order (₹${conf.total})`}
+                {busy ? "Placing..." : `Confirm & Pay ₹${conf.total}`}
               </button>
             </div>
           ) : (
@@ -360,14 +360,14 @@ export function CartPanel({
               type="button"
               disabled={busy}
               onClick={() => handleConfirm(false)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-orange-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 py-3 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:brightness-105 disabled:opacity-50"
             >
               <ShieldCheck className="h-4 w-4" />
               {busy
-                ? "Processing..."
+                ? "Placing order..."
                 : conf.requires_extra_confirmation
-                  ? `Review High-Value Order (₹${conf.total})`
-                  : `Confirm & Place Order (₹${conf.total})`}
+                  ? `Review Large Order (₹${conf.total})`
+                  : `Place Order • ₹${conf.total}`}
             </button>
           )}
         </div>

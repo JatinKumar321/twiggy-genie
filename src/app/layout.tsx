@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Twiggy Genie — Safe AI Food Ordering",
+  title: "Twiggy — Order food you love, safely",
   description:
-    "Order food across 6 Indian cities through Twiggy Genie or any MCP-compatible assistant, with deterministic safety guardrails.",
+    "Discover top-rated restaurants across 6 Indian cities and order in seconds with Genie, your personal food concierge.",
 };
 
 export default function RootLayout({
@@ -13,8 +21,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+    <html lang="en" className={jakarta.variable}>
+      <body className="min-h-screen bg-[#faf7f4] font-sans text-stone-900 antialiased">
+        {children}
+      </body>
     </html>
   );
 }
